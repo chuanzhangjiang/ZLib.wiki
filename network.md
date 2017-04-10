@@ -146,4 +146,23 @@ SocketFactory.getClientObservable("your host", 8080, Charset.forName("UTF-8")).
 ```
 它还有一个重载方法，详情请看SocketFactory源码中的注释文档。
 * ISocketClient的使用
-
+向socket服务器发送一条消息
+```
+ISocketClient client = ...//获取ISocketClient
+client.send("hello server");
+```
+监听接收来自服务器的消息
+```
+mClient.accept(msg -> {
+    // msg 为服务器发送的消息
+});
+```
+accept为轮询操作，会阻塞当前线程，如果不想让当前线程被阻塞，可以像下面这样：
+```
+ISocketClient newThreadAcceptClient = client.asyncLoopAccept();//这里名字取得好像不是很好
+```
+这样获取到的newThreadAcceptClient的accept方法将不会阻塞当前线程，但是这样接受消息的监听回调也会在新线程中，如果想让回调操作回到Ui线程，你可以这样做:
+```
+ISocketClient asyncAcceptClient = client.asyncLoopAccept().doAcceptActionOnMainThread();
+```
+现在就可以直接在监听回调中更新Ui了。
