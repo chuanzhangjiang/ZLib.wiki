@@ -127,4 +127,23 @@ task.toObservable()
                 });
 ```
 ### Socket通信
-//TODO
+#### 介绍
+socket包只暴露出ISocketClient接口和SocketFactory类,SocketFactory用于“生产”ISocketClient接口的实现。
+#### 使用
+* 同步获取ISocketClient
+```
+SocketFactory.getClient("your host", 8080, Charset.forName("UTF-8"));
+```
+该方法为同步获取ISocketClient，会阻塞当前线程，它还有几个重载的方法，详情请看SocketFactory源码中的注释文档。
+* 异步获取ISocketClient
+```
+SocketFactory.getClientObservable("your host", 8080, Charset.forName("UTF-8")).
+                subscribeOn(Schedulers.io()).
+                observeOn(Schedulers.immediate()).
+                subscribe(socketClient -> {
+                    // socketClient即异步获取到的ISocketClient
+                });
+```
+它还有一个重载方法，详情请看SocketFactory源码中的注释文档。
+* ISocketClient的使用
+
